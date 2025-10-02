@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mr Islam Application</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      width: 380px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+    .step {
+      display: none;
+    }
+    .step.active {
+      display: block;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #3498db;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      width: 100%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #217dbb;
+    }
+    .success {
+      color: green;
+      font-weight: bold;
+      text-align: center;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mr Islam Application</h1>
+    <form id="applicationForm">
+      <!-- Step 1: Name -->
+      <div class="step active" id="step1">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" required>
+        <button type="button" onclick="nextStep(2)">Enter</button>
+      </div>
+
+      <!-- Step 2: Phone Number -->
+      <div class="step" id="step2">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" required>
+        <button type="button" onclick="nextStep(3)">Enter</button>
+      </div>
+
+      <!-- Step 3: School Year -->
+      <div class="step" id="step3">
+        <label for="year">Which Year?</label>
+        <select id="year" name="year" required>
+          <option value="">-- Select your year --</option>
+          <optgroup label="Primary">
+            <option value="Grade 1">Grade 1</option>
+            <option value="Grade 2">Grade 2</option>
+            <option value="Grade 3">Grade 3</option>
+            <option value="Grade 4">Grade 4</option>
+            <option value="Grade 5">Grade 5</option>
+            <option value="Grade 6">Grade 6</option>
+          </optgroup>
+          <optgroup label="Preparatory">
+            <option value="Prep 1">Prep 1</option>
+            <option value="Prep 2">Prep 2</option>
+            <option value="Prep 3">Prep 3</option>
+          </optgroup>
+          <optgroup label="Secondary">
+            <option value="Sec 1">Sec 1</option>
+            <option value="Sec 2">Sec 2</option>
+            <option value="Sec 3">Sec 3</option>
+          </optgroup>
+        </select>
+        <button type="button" onclick="nextStep(4)">Enter</button>
+      </div>
+
+      <!-- Step 4: Parent Phone -->
+      <div class="step" id="step4">
+        <label for="parentPhone">Parent's Phone (Optional)</label>
+        <input type="tel" id="parentPhone" name="parentPhone">
+        <button type="submit">Send Application</button>
+      </div>
+    </form>
+    <p id="successMessage" class="success" style="display:none;">
+      ✅ Application submitted successfully!
+    </p>
+  </div>
+
+  <script>
+    let currentStep = 1;
+    const FORM_ENDPOINT = "https://formspree.io/f/meorkgvy";
+
+    function nextStep(step) {
+      const currentInput = document.querySelector(`#step${currentStep} input, #step${currentStep} select`);
+      if (currentInput && !currentInput.checkValidity()) {
+        currentInput.reportValidity(); // Show error if empty
+        return;
+      }
+
+      document.getElementById(`step${currentStep}`).classList.remove("active");
+      currentStep = step;
+      document.getElementById(`step${currentStep}`).classList.add("active");
+    }
+
+    // Allow pressing Enter to continue
+    document.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          const button = this.closest(".step").querySelector("button");
+          if (button) button.click();
+        }
+      });
+    });
+
+    // Handle form submission
+    document.getElementById("applicationForm").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const formData = {
+        name: document.getElementById("name").value,
+        phone: document.getElementById("phone").value,
+        year: document.getElementById("year").value,
+        parentPhone: document.getElementById("parentPhone").value
+      };
+
+      try {
+        const response = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData)
+        });
+
+        if (response.ok) {
+          document.getElementById("applicationForm").style.display = "none";
+          document.getElementById("successMessage").style.display = "block";
+        } else {
+          alert("Something went wrong. Please try again.");
+        }
+      } catch (error) {
+        alert("Error: " + error.message);
+      }
+    });
+  </script>
+</body>
+</html>
